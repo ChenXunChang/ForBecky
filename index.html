@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>給沛晴的告白</title>
+  <style>
+    /* ==========================================================================
+       設計系統與配色變數 (奶油米白、暖粉、玫瑰金)
+       ========================================================================== */
+    :root {
+      --bg-cream: #FFFBF7;
+      --bg-blush: #FDF2EC;
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --text-main: #4A3B36;
+      --text-muted: #8C766E;
+      --rose-gold: #C88A78;
+      --rose-gold-dark: #AE6F5D;
+      --warm-pink: #E89696;
+      --warm-pink-light: #FCE8E8;
+      --warm-pink-glow: rgba(232, 150, 150, 0.55);
+      --border-soft: rgba(200, 138, 120, 0.22);
+      --shadow-card: 0 20px 50px rgba(154, 108, 94, 0.12), 0 4px 12px rgba(154, 108, 94, 0.06);
+      --shadow-btn: 0 6px 18px rgba(200, 138, 120, 0.28);
+      --radius-card: 28px;
+      --radius-btn: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-main);
+      background: linear-gradient(155deg, var(--bg-cream) 0%, var(--bg-blush) 55%, #F9E8E2 100%);
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100dvh;
+      padding: 20px 16px;
+      position: relative;
+    }
+
+    /* ==========================================================================
+       背景微動態漂浮愛心與星光
+       ========================================================================== */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floater {
+      position: absolute;
+      bottom: -40px;
+      opacity: 0;
+      animation: floatUp linear infinite;
+      user-select: none;
+      will-change: transform, opacity;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.45;
+      }
+      85% {
+        opacity: 0.35;
+      }
+      100% {
+        transform: translateY(-110vh) translateX(25px) rotate(18deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* ==========================================================================
+       慶祝煙火與彩帶 Canvas
+       ========================================================================== */
+    #celebrationCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* ==========================================================================
+       主卡片容器
+       ========================================================================== */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 34px 26px 30px;
+      text-align: center;
+      transition: transform 0.4s ease, opacity 0.4s ease;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #FFF5F0, #FCECE8);
+      border: 1px solid rgba(200, 138, 120, 0.3);
+      color: var(--rose-gold-dark);
+      font-size: 0.84rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      margin-bottom: 18px;
+    }
+
+    .final-step-tag {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--rose-gold);
+      letter-spacing: 0.06em;
+    }
+
+    .hero-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FFF0EC, #FADCD6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(200, 138, 120, 0.18);
+      animation: gentlePulse 3s ease-in-out infinite;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 1.6rem;
+      line-height: 1.4;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.02em;
+    }
+
+    .subtitle {
+      margin: 0 0 28px;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       暖身快問快答 (Quiz) 與進度條樣式
+       ========================================================================== */
+    .progress-wrap {
+      margin-bottom: 22px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(200, 138, 120, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 20%;
+      background: linear-gradient(90deg, #E89696 0%, #C88A78 100%);
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .quiz-content {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .quiz-content.fade-out {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+
+    .quiz-question {
+      margin: 0 0 22px;
+      font-size: 1.3rem;
+      line-height: 1.5;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.02em;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 16px;
+    }
+
+    .quiz-option {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: #FFF9F6;
+      border: 1.5px solid rgba(200, 138, 120, 0.3);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 500;
+      line-height: 1.48;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: transform 0.2s ease,
+                  background 0.25s ease,
+                  border-color 0.25s ease,
+                  color 0.25s ease,
+                  opacity 0.25s ease,
+                  box-shadow 0.25s ease;
+    }
+
+    .quiz-option:hover {
+      background: #FCEEE9;
+      border-color: rgba(200, 138, 120, 0.55);
+    }
+
+    .quiz-option:active {
+      transform: scale(0.98);
+    }
+
+    .quiz-option.correct {
+      background: linear-gradient(135deg, #E7928E 0%, #CC8374 100%);
+      border-color: transparent;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(200, 138, 120, 0.32);
+    }
+
+    .quiz-option.wrong {
+      background: #F6F0EE;
+      border-color: rgba(140, 118, 110, 0.22);
+      color: var(--text-muted);
+      opacity: 0.65;
+    }
+
+    .option-check {
+      flex-shrink: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    @keyframes optionShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .animate-option-shake {
+      animation: optionShake 0.4s ease both;
+    }
+
+    /* ==========================================================================
+       最終告白互動按鈕區
+       ========================================================================== */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      min-height: 64px;
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      cursor: pointer;
+      outline: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .btn {
+      border-radius: var(--radius-btn);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.28s ease,
+                  background 0.25s ease,
+                  font-size 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  padding 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  border-radius 0.3s ease,
+                  opacity 0.3s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 「是」按鈕：主視覺玫瑰金暖粉漸層 */
+    .btn-yes {
+      background: linear-gradient(135deg, #E7928E 0%, #CC8374 100%);
+      color: #FFFFFF;
+      font-size: 1.05rem;
+      padding: 14px 30px;
+      box-shadow: var(--shadow-btn);
+      position: relative;
+      z-index: 2;
+      max-width: 100%;
+    }
+
+    .btn-yes:hover {
+      filter: brightness(1.03);
+    }
+
+    .btn-yes:active {
+      transform: scale(0.96);
+    }
+
+    /* 考慮後發出的柔和光暈 */
+    .btn-yes.glowing {
+      box-shadow: 0 0 0 5px rgba(232, 150, 150, 0.22),
+                  0 10px 28px var(--warm-pink-glow);
+    }
+
+    /* 「考慮」與「否」次要按鈕 */
+    .btn-secondary {
+      background: #FFF7F4;
+      color: var(--text-main);
+      border: 1.5px solid rgba(200, 138, 120, 0.35);
+      font-size: 0.98rem;
+      padding: 13px 22px;
+    }
+
+    .btn-secondary:hover {
+      background: #FCEEE9;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.95);
+    }
+
+    .btn-no {
+      background: #FAF6F4;
+      color: var(--text-muted);
+      border: 1.5px solid rgba(140, 118, 110, 0.25);
+      font-size: 0.98rem;
+      padding: 13px 22px;
+    }
+
+    .btn-no:hover {
+      background: #F3ECE9;
+    }
+
+    .btn-no:active {
+      transform: scale(0.95);
+    }
+
+    /* 動態提示文字 */
+    .hint-text {
+      min-height: 26px;
+      margin: 6px 0 0;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: var(--rose-gold-dark);
+      font-weight: 500;
+      transition: opacity 0.25s ease;
+    }
+
+    /* ==========================================================================
+       核心動畫：震動 (Shake) 與 晃動跳動 (Wobble Bounce)
+       ========================================================================== */
+    @keyframes intenseShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      12% { transform: translateX(-9px) rotate(-4deg); }
+      25% { transform: translateX(9px) rotate(4deg); }
+      37% { transform: translateX(-8px) rotate(-3deg); }
+      50% { transform: translateX(8px) rotate(3deg); }
+      62% { transform: translateX(-6px) rotate(-2deg); }
+      75% { transform: translateX(6px) rotate(2deg); }
+      88% { transform: translateX(-3px) rotate(-1deg); }
+    }
+
+    .animate-shake {
+      animation: intenseShake 0.52s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes wobbleBounce {
+      0% { transform: translateX(0) translateY(0) scale(1); }
+      15% { transform: translateX(-10px) translateY(-6px) scale(1.08) rotate(-4deg); }
+      30% { transform: translateX(10px) translateY(-9px) scale(1.12) rotate(4deg); }
+      45% { transform: translateX(-8px) translateY(-4px) scale(1.08) rotate(-3deg); }
+      60% { transform: translateX(7px) translateY(-6px) scale(1.06) rotate(3deg); }
+      75% { transform: translateX(-4px) translateY(-2px) scale(1.03) rotate(-1deg); }
+      100% { transform: translateX(0) translateY(0) scale(1) rotate(0deg); }
+    }
+
+    .animate-wobble-bounce {
+      animation: wobbleBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      box-shadow: 0 0 0 5px rgba(232, 150, 150, 0.28), 0 10px 26px var(--warm-pink-glow) !important;
+    }
+
+    /* ==========================================================================
+       確認彈窗 (Modal)
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(74, 59, 54, 0.38);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: #FFFDFB;
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 30px 24px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(74, 59, 54, 0.22);
+      transform: scale(0.9) translateY(14px);
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .modal-overlay.active .modal-box {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-title {
+      margin: 0 0 10px;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .modal-desc {
+      margin: 0 0 22px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .modal-actions .btn {
+      flex: 1;
+      padding: 13px 16px;
+      font-size: 1rem;
+    }
+
+    .modal-hint {
+      min-height: 24px;
+      margin: 14px 0 0;
+      font-size: 0.88rem;
+      color: var(--rose-gold-dark);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       告白成功慶祝畫面與共用狀態
+       ========================================================================== */
+    .hidden {
+      display: none !important;
+    }
+
+    .fade-in-view {
+      animation: fadeInScale 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .success-title {
+      font-size: 1.48rem;
+      line-height: 1.45;
+      margin: 0 0 14px;
+      color: #C46B65;
+    }
+
+    .success-body {
+      font-size: 0.98rem;
+      line-height: 1.8;
+      color: var(--text-main);
+      margin: 0 0 22px;
+      padding: 18px 16px;
+      background: linear-gradient(135deg, #FFF7F4, #FDF0EC);
+      border-radius: 18px;
+      border: 1px dashed rgba(200, 138, 120, 0.4);
+      text-align: left;
+    }
+
+    .signature {
+      text-align: right;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--rose-gold-dark);
+      letter-spacing: 0.06em;
+      margin-bottom: 22px;
+      padding-right: 4px;
+    }
+
+    .btn-replay {
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(140, 118, 110, 0.25);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-replay:hover {
+      background: rgba(200, 138, 120, 0.1);
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       手機小螢幕微調
+       ========================================================================== */
+    @media (max-width: 380px) {
+      .card {
+        padding: 28px 20px 26px;
+      }
+      h1 {
+        font-size: 1.45rem;
+      }
+      .quiz-question {
+        font-size: 1.18rem;
+      }
+      .subtitle {
+        font-size: 0.92rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 背景微動態漂浮元素 -->
+  <div class="ambient-bg" id="ambientBg" aria-hidden="true"></div>
+
+  <!-- 告白成功彩帶與愛心煙火 Canvas -->
+  <canvas id="celebrationCanvas"></canvas>
+
+  <!-- 主卡片 -->
+  <main class="card">
+    <!-- 階段 1~4：暖身戀愛默契考驗 -->
+    <section id="quizView">
+      <div id="quizBadge" class="badge">戀愛默契考驗 · 1 / 5</div>
+
+      <div class="progress-wrap" aria-hidden="true">
+        <div class="progress-track">
+          <div id="quizProgressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div id="quizContent" class="quiz-content">
+        <h2 id="quizQuestion" class="quiz-question"></h2>
+        <div id="quizOptions" class="quiz-options"></div>
+        <p id="quizHint" class="hint-text" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 階段 5：最終告白畫面 -->
+    <section id="questionView" class="fade-in-view hidden">
+      <span class="final-step-tag">最終題 · 5 / 5</span>
+      <div class="badge">沛晴，我喜歡妳！</div>
+
+      <div class="hero-icon" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#E38A86"/>
+        </svg>
+      </div>
+
+      <h1>沛晴，妳願意跟我交往嗎？</h1>
+      <p class="subtitle">這是我第一次被要求告白，但我的心意非常確定。</p>
+
+      <div class="btn-group">
+        <button id="btnYes" class="btn btn-yes" type="button">是</button>
+        <button id="btnConsider" class="btn btn-secondary" type="button">考慮</button>
+        <button id="btnNo" class="btn btn-no" type="button">否</button>
+      </div>
+
+      <p id="mainHint" class="hint-text" aria-live="polite"></p>
+    </section>
+
+    <!-- 告白成功慶祝畫面 -->
+    <section id="successView" class="fade-in-view hidden">
+      <div class="badge">耶！！！！</div>
+
+      <div class="hero-icon" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#D96B66"/>
+        </svg>
+      </div>
+
+      <h2 class="success-title">太好了！沛晴，謝謝妳願意跟我交往 ❤️</h2>
+      <p class="success-body">
+        相信未來的日子我們會有很多地方有衝突，需要磨合<br />
+        希望我們可以好好溝通，也希望妳能真的對我完全放心跟信任，找到彼此最好最舒服的相處模式<br />
+        希望對我多點戀愛腦跟感性哈哈哈哈<br />
+        以後的日子，請多多指教！<br />
+        我會用行動證明妳沒有選錯人。
+      </p>
+
+      <div class="signature">承勛</div>
+
+      <button id="btnReplay" class="btn-replay" type="button">再玩一次</button>
+    </section>
+  </main>
+
+  <!-- 確認彈窗 (Modal) -->
+  <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <h3 id="modalTitle" class="modal-title">確定要答應承勛嗎？💕</h3>
+      <p class="modal-desc">按下確定後，就不能反悔囉！</p>
+      <div class="modal-actions">
+        <button id="btnConfirm" class="btn btn-yes" type="button">確定</button>
+        <button id="btnCancel" class="btn btn-no" type="button">取消</button>
+      </div>
+      <p id="modalHint" class="modal-hint" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================================================================
+         DOM 元素參照
+         ======================================================================== */
+      const ambientBg = document.getElementById('ambientBg');
+
+      const quizView = document.getElementById('quizView');
+      const quizBadge = document.getElementById('quizBadge');
+      const quizProgressFill = document.getElementById('quizProgressFill');
+      const quizContent = document.getElementById('quizContent');
+      const quizQuestion = document.getElementById('quizQuestion');
+      const quizOptions = document.getElementById('quizOptions');
+      const quizHint = document.getElementById('quizHint');
+
+      const questionView = document.getElementById('questionView');
+      const successView = document.getElementById('successView');
+      const btnYes = document.getElementById('btnYes');
+      const btnConsider = document.getElementById('btnConsider');
+      const btnNo = document.getElementById('btnNo');
+      const mainHint = document.getElementById('mainHint');
+
+      const confirmModal = document.getElementById('confirmModal');
+      const btnConfirm = document.getElementById('btnConfirm');
+      const btnCancel = document.getElementById('btnCancel');
+      const modalHint = document.getElementById('modalHint');
+      const btnReplay = document.getElementById('btnReplay');
+
+      const canvas = document.getElementById('celebrationCanvas');
+      const ctx = canvas.getContext('2d');
+
+      /* ========================================================================
+         遊戲題庫、狀態與提示文字
+         ======================================================================== */
+      let currentQuizIndex = 0;
+      let isQuizTransitioning = false;
+
+      let considerCount = 0;
+      let noCount = 0;
+      let cancelCount = 0;
+
+      const MAX_CONSIDER_STEPS = 6;
+
+      const quizData = [
+        {
+          question: '我們第一次見面是幾月幾號？',
+          options: ['10/11', '10/18', '10/25', '11/01'],
+          answerIndex: 1,
+          correctMsg: '答對了！那天我記得很清楚 ✨',
+          wrongMsg: '不對喔～再回想一下我們第一次約會那天！'
+        },
+        {
+          question: '我們第一次見面的約會順序是？',
+          options: [
+            '萊卡展 → 微光展 → 白水豆花 → 糰子店',
+            '微光展 → 萊卡展 → 糰子店 → 白水豆花',
+            '萊卡展 → 白水豆花 → 微光展 → 糰子店',
+            '白水豆花 → 萊卡展 → 微光展 → 糰子店'
+          ],
+          answerIndex: 0,
+          correctMsg: '完全正確！那天的行程超讚 🍡',
+          wrongMsg: '順序好像有點亂掉囉，再想一下先看哪個展～'
+        },
+        {
+          question: '我對妳外表的第一印象是什麼？',
+          options: [
+            '看起來很有氣質，但好像有點難聊',
+            '哇這個人怎麼那麼漂亮，本人比照片還漂亮',
+            '跟照片差不多，挺可愛的',
+            '這人好無聊，真難聊，南寮漁港'
+          ],
+          answerIndex: 1,
+          correctMsg: '沒錯！第一次見面直接被電到 ⚡',
+          wrongMsg: '怎麼可能！再選一次！'
+        },
+        {
+          question: '我什麼時候會心動＋害羞？',
+          options: [
+            '妳稱讚我穿搭好看的時候',
+            '妳看著我笑的時候',
+            '牽手的時候',
+            '妳嗆我的時候(什麼被虐狂?)'
+          ],
+          answerIndex: 1,
+          correctMsg: '對！被妳看著的時候真的會瞬間害羞 😳',
+          wrongMsg: '答錯囉！'
+        }
+      ];
+
+      const considerMessages = [
+        '考慮一下沒關係，但「是」好像自己變大了 👀',
+        '再考慮下去，整個畫面都要變成「是」囉！',
+        '摩羯座很深思熟慮，但我真的很想跟妳在一起！',
+        '「是」已經準備好迎接妳的點擊了 ✨',
+        '別再猶豫啦，你看「是」多有誠意 💗'
+      ];
+
+      const noMessages = [
+        '欸欸，「是」在旁邊激動發抖了！',
+        '手滑了吧～「是」在這邊喔！',
+        '「是」表示：拜託選我啦 🥺',
+        '這個按鈕好像不太管用，要不要試試看左邊那個？'
+      ];
+
+      const cancelMessages = [
+        '按錯邊了吧！「確定」在這裡喔 👉',
+        '取消鍵好像有點接觸不良，試試看點「確定」？',
+        '都點「是」了，就勇敢按下確定吧！',
+        '「確定」正在對妳熱情招手呢 💕'
+      ];
+
+      /* ========================================================================
+         Web Audio API 輕柔合成音效 (無需外部音檔)
+         ======================================================================== */
+      let audioCtx = null;
+
+      function getAudioContext() {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+              audioCtx = new AudioContextClass();
+            }
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+        } catch (e) {
+          // 瀏覽器不支援或被阻擋時靜默略過
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = 'sine', volume = 0.08, delay = 0) {
+        try {
+          const ctxAudio = getAudioContext();
+          if (!ctxAudio) return;
+
+          const now = ctxAudio.currentTime + delay;
+          const osc = ctxAudio.createOscillator();
+          const gain = ctxAudio.createGain();
+
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(ctxAudio.destination);
+
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        } catch (e) {
+          // 忽略音效播放錯誤
+        }
+      }
+
+      function playCorrectSound() {
+        playTone(587.33, 0.14, 'sine', 0.07, 0);
+        playTone(880, 0.22, 'sine', 0.08, 0.08);
+      }
+
+      function playGrowSound() {
+        playTone(440, 0.14, 'sine', 0.07, 0);
+        playTone(554.37, 0.18, 'sine', 0.07, 0.06);
+      }
+
+      function playShakeSound() {
+        playTone(300, 0.09, 'triangle', 0.06, 0);
+        playTone(250, 0.12, 'triangle', 0.06, 0.07);
+      }
+
+      function playModalOpenSound() {
+        playTone(523.25, 0.16, 'sine', 0.07, 0);
+        playTone(659.25, 0.2, 'sine', 0.07, 0.07);
+      }
+
+      function playCelebrateSound() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => {
+          playTone(n, 0.45, 'sine', 0.08, idx * 0.09);
+        });
+      }
+
+      /* ========================================================================
+         背景漂浮愛心與星光生成
+         ======================================================================== */
+      function initAmbientBackground() {
+        const symbols = ['♡', '✦', '♥', '✧'];
+        const colors = ['#E89696', '#D49A89', '#F2B5B5', '#CFA18E'];
+        const count = 16;
+
+        for (let i = 0; i < count; i++) {
+          const el = document.createElement('span');
+          el.className = 'floater';
+          el.textContent = symbols[i % symbols.length];
+          el.style.left = `${Math.random() * 96}%`;
+          el.style.fontSize = `${12 + Math.random() * 14}px`;
+          el.style.color = colors[i % colors.length];
+          el.style.animationDuration = `${11 + Math.random() * 12}s`;
+          el.style.animationDelay = `${Math.random() * 10}s`;
+          ambientBg.appendChild(el);
+        }
+      }
+
+      /* ========================================================================
+         工具函式：重觸發 CSS 動畫 & 平滑縮小按鈕
+         ======================================================================== */
+      function triggerAnimation(element, className) {
+        element.classList.remove(className);
+        void element.offsetWidth;
+        element.classList.add(className);
+      }
+
+      function shrinkButton(button, clickCount) {
+        const factor = Math.pow(0.8, clickCount);
+        const newFontSize = Math.max(0.98 * factor, 0.42);
+        const newPadY = Math.max(13 * factor, 3);
+        const newPadX = Math.max(22 * factor, 6);
+        const newRadius = Math.max(18 * factor, 8);
+        const newOpacity = Math.max(1 - clickCount * 0.08, 0.45);
+
+        button.style.fontSize = `${newFontSize.toFixed(2)}rem`;
+        button.style.padding = `${newPadY.toFixed(1)}px ${newPadX.toFixed(1)}px`;
+        button.style.borderRadius = `${newRadius.toFixed(1)}px`;
+        button.style.opacity = `${newOpacity.toFixed(2)}`;
+      }
+
+      /* ========================================================================
+         階段 1~4：暖身快問快答渲染與互動邏輯
+         ======================================================================== */
+      function renderQuiz(index) {
+        const item = quizData[index];
+        const stepNumber = index + 1;
+
+        quizBadge.textContent = `戀愛默契考驗 · ${stepNumber} / 5`;
+        quizProgressFill.style.width = `${(stepNumber / 5) * 100}%`;
+        quizQuestion.textContent = item.question;
+        quizHint.textContent = '';
+        quizOptions.innerHTML = '';
+
+        item.options.forEach((optText, optIdx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-option';
+
+          const textSpan = document.createElement('span');
+          textSpan.textContent = optText;
+          btn.appendChild(textSpan);
+
+          btn.addEventListener('click', () => handleQuizAnswer(btn, optIdx, item));
+          quizOptions.appendChild(btn);
+        });
+      }
+
+      function handleQuizAnswer(button, selectedIndex, item) {
+        if (isQuizTransitioning) return;
+
+        if (selectedIndex === item.answerIndex) {
+          isQuizTransitioning = true;
+          playCorrectSound();
+
+          button.classList.remove('wrong');
+          button.classList.add('correct');
+
+          const checkSpan = document.createElement('span');
+          checkSpan.className = 'option-check';
+          checkSpan.textContent = '✓';
+          button.appendChild(checkSpan);
+
+          quizHint.textContent = item.correctMsg;
+
+          setTimeout(() => {
+            quizContent.classList.add('fade-out');
+            setTimeout(() => {
+              currentQuizIndex++;
+              if (currentQuizIndex < quizData.length) {
+                renderQuiz(currentQuizIndex);
+                quizContent.classList.remove('fade-out');
+                isQuizTransitioning = false;
+              } else {
+                quizView.classList.add('hidden');
+                quizContent.classList.remove('fade-out');
+                questionView.classList.remove('hidden');
+                isQuizTransitioning = false;
+              }
+            }, 280);
+          }, 1050);
+        } else {
+          playShakeSound();
+          button.classList.add('wrong');
+          triggerAnimation(button, 'animate-option-shake');
+
+          if (navigator.vibrate) {
+            try {
+              navigator.vibrate(30);
+            } catch (e) {
+              // 忽略
+            }
+          }
+
+          quizHint.textContent = item.wrongMsg;
+        }
+      }
+
+      /* ========================================================================
+         階段 5：最終告白核心互動事件
+         ======================================================================== */
+
+      // 1. 點擊「考慮」：放大「是」+ 光暈 + 縮小「考慮」本身 + 切換提示
+      btnConsider.addEventListener('click', () => {
+        playGrowSound();
+        const step = Math.min(considerCount + 1, MAX_CONSIDER_STEPS);
+
+        const newFontSize = 1.05 + step * 0.16;
+        const newPadY = 14 + step * 3.5;
+        const newPadX = 30 + step * 8;
+
+        btnYes.style.fontSize = `${newFontSize}rem`;
+        btnYes.style.padding = `${newPadY}px ${newPadX}px`;
+        btnYes.classList.add('glowing');
+
+        considerCount++;
+        shrinkButton(btnConsider, considerCount);
+        mainHint.textContent = considerMessages[(considerCount - 1) % considerMessages.length];
+      });
+
+      // 2. 點擊「否」：讓「是」劇烈震動 + 縮小「否」本身 + 手機輕震動 + 切換提示
+      btnNo.addEventListener('click', () => {
+        playShakeSound();
+        triggerAnimation(btnYes, 'animate-shake');
+
+        if (navigator.vibrate) {
+          try {
+            navigator.vibrate([40, 30, 40]);
+          } catch (e) {
+            // 忽略
+          }
+        }
+
+        noCount++;
+        shrinkButton(btnNo, noCount);
+        mainHint.textContent = noMessages[(noCount - 1) % noMessages.length];
+      });
+
+      // 3. 點擊「是」：跳出確認彈窗
+      btnYes.addEventListener('click', () => {
+        playModalOpenSound();
+        modalHint.textContent = '';
+        btnConfirm.classList.remove('animate-wobble-bounce');
+        confirmModal.classList.add('active');
+      });
+
+      // 4. 在彈窗中點擊「取消」：不關閉彈窗，讓「確定」左右晃動＋彈性跳動
+      btnCancel.addEventListener('click', () => {
+        playShakeSound();
+        triggerAnimation(btnConfirm, 'animate-wobble-bounce');
+
+        if (navigator.vibrate) {
+          try {
+            navigator.vibrate(35);
+          } catch (e) {
+            // 忽略
+          }
+        }
+
+        modalHint.textContent = cancelMessages[cancelCount % cancelMessages.length];
+        cancelCount++;
+      });
+
+      // 5. 在彈窗中點擊「確定」：進入告白成功慶祝畫面 + 彩帶與愛心煙火
+      btnConfirm.addEventListener('click', () => {
+        playCelebrateSound();
+        confirmModal.classList.remove('active');
+        questionView.classList.add('hidden');
+        successView.classList.remove('hidden');
+        startCelebration();
+      });
+
+      // 6. 再玩一次：重設所有狀態，回到第 1 題重新開始
+      btnReplay.addEventListener('click', () => {
+        stopCelebration();
+        currentQuizIndex = 0;
+        isQuizTransitioning = false;
+        considerCount = 0;
+        noCount = 0;
+        cancelCount = 0;
+
+        btnYes.style.fontSize = '';
+        btnYes.style.padding = '';
+        btnYes.classList.remove('glowing', 'animate-shake');
+
+        [btnConsider, btnNo].forEach((btn) => {
+          btn.style.fontSize = '';
+          btn.style.padding = '';
+          btn.style.borderRadius = '';
+          btn.style.opacity = '';
+        });
+
+        mainHint.textContent = '';
+        modalHint.textContent = '';
+
+        successView.classList.add('hidden');
+        questionView.classList.add('hidden');
+        quizView.classList.remove('hidden');
+        renderQuiz(0);
+      });
+
+      /* ========================================================================
+         HTML5 Canvas 彩帶與愛心煙火特效
+         ======================================================================== */
+      let particles = [];
+      let animFrameId = null;
+      let burstTimer = null;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      const confettiColors = ['#E89696', '#D49A89', '#F5C2B8', '#E27D78', '#F2D3B3', '#FFFFFF'];
+
+      function createBurst(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.5 + Math.random() * 6.5;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.5,
+            size: 5 + Math.random() * 7,
+            color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+            shape: Math.random() > 0.45 ? 'heart' : 'ribbon',
+            rotation: Math.random() * Math.PI * 2,
+            rotationSpeed: (Math.random() - 0.5) * 0.16,
+            alpha: 1,
+            decay: 0.008 + Math.random() * 0.008
+          });
+        }
+      }
+
+      function drawHeart(context, size) {
+        context.beginPath();
+        const topCurveHeight = size * 0.3;
+        context.moveTo(0, topCurveHeight);
+        context.bezierCurveTo(0, 0, -size / 2, 0, -size / 2, topCurveHeight);
+        context.bezierCurveTo(-size / 2, (size + topCurveHeight) / 2, 0, (size + topCurveHeight) / 1.25, 0, size);
+        context.bezierCurveTo(0, (size + topCurveHeight) / 1.25, size / 2, (size + topCurveHeight) / 2, size / 2, topCurveHeight);
+        context.bezierCurveTo(size / 2, 0, 0, 0, 0, topCurveHeight);
+        context.closePath();
+        context.fill();
+      }
+
+      function animateCelebration() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.12;
+          p.vx *= 0.99;
+          p.rotation += p.rotationSpeed;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.fillStyle = p.color;
+
+          if (p.shape === 'heart') {
+            drawHeart(ctx, p.size * 1.2);
+          } else {
+            ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size * 0.55);
+          }
+          ctx.restore();
+        }
+
+        if (particles.length > 0 || burstTimer) {
+          animFrameId = requestAnimationFrame(animateCelebration);
+        } else {
+          animFrameId = null;
+        }
+      }
+
+      function startCelebration() {
+        stopCelebration();
+        resizeCanvas();
+
+        createBurst(canvas.width * 0.5, canvas.height * 0.42, 65);
+        setTimeout(() => createBurst(canvas.width * 0.25, canvas.height * 0.35, 40), 260);
+        setTimeout(() => createBurst(canvas.width * 0.75, canvas.height * 0.35, 40), 520);
+
+        let extraBursts = 0;
+        burstTimer = setInterval(() => {
+          extraBursts++;
+          const rx = canvas.width * (0.2 + Math.random() * 0.6);
+          const ry = canvas.height * (0.2 + Math.random() * 0.35);
+          createBurst(rx, ry, 32);
+          if (extraBursts >= 4) {
+            clearInterval(burstTimer);
+            burstTimer = null;
+          }
+        }, 900);
+
+        animateCelebration();
+      }
+
+      function stopCelebration() {
+        if (burstTimer) {
+          clearInterval(burstTimer);
+          burstTimer = null;
+        }
+        if (animFrameId) {
+          cancelAnimationFrame(animFrameId);
+          animFrameId = null;
+        }
+        particles = [];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // 啟動背景微動態與第一題快問快答
+      initAmbientBackground();
+      renderQuiz(0);
+    })();
+  </script>
+</body>
+</html>
